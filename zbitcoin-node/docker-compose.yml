@@ -18,11 +18,11 @@ services:
     environment:
       # The build this version of the app runs. umbrel/publish writes these, here and
       # in `node`.
-      ZBITCOIN_BUNDLE_URL: "https://github.com/willcosgrove/zbitcoin-umbrel/releases/download/v0.0.0-20261221.e50641c/zbitcoin-0.0.0-20261221.e50641c-linux"
-      ZBITCOIN_BUNDLE_SHA256_ARM64: "14b9cd61ce2774726aeeb1da00667a9dfba2e65b0475e1454341b7e478bd02ca"
-      ZBITCOIN_BUNDLE_SHA256_AMD64: "5bcd2a02be9a75f5a29e35b70177d7cfd2dc95e1d4eb69e8e6dd493568795e73"
-      ZBITCOIN_BUNDLE_BYTES_ARM64: "11392081"
-      ZBITCOIN_BUNDLE_BYTES_AMD64: "12145809"
+      ZBITCOIN_BUNDLE_URL: "https://github.com/willcosgrove/zbitcoin-umbrel/releases/download/v0.0.0-20261221.343b21f/zbitcoin-0.0.0-20261221.343b21f-linux"
+      ZBITCOIN_BUNDLE_SHA256_ARM64: "b031a45ca1842f90425e002c6b9a9a76eef162e2b4a434d003df4f9cec28dd5f"
+      ZBITCOIN_BUNDLE_SHA256_AMD64: "7b309025bc87c0a565456c4c37eee50630b65fe28b27e93525143baa2e2f25cc"
+      ZBITCOIN_BUNDLE_BYTES_ARM64: "11392401"
+      ZBITCOIN_BUNDLE_BYTES_AMD64: "12146024"
     entrypoint: ["/bin/sh", "-euc"]
     # A doubled dollar sign is one dollar sign to the shell; Docker Compose reads a single one.
     command:
@@ -123,8 +123,14 @@ services:
       ZBITCOIN_EXTRA_ARGS: ""
       # The host port below, which the status page shows as the port for wallets.
       ZBITCOIN_ELECTRUM_PUBLIC_PORT: "50005"
-      ZBITCOIN_BUNDLE_SHA256_ARM64: "14b9cd61ce2774726aeeb1da00667a9dfba2e65b0475e1454341b7e478bd02ca"
-      ZBITCOIN_BUNDLE_SHA256_AMD64: "5bcd2a02be9a75f5a29e35b70177d7cfd2dc95e1d4eb69e8e6dd493568795e73"
+      # The RPC for other apps on this Umbrel, such as mempool with zbitcoin selected as
+      # its Bitcoin node: exports.sh makes the login and names the port, and the apps'
+      # network is the only one allowed in. Without a login the RPC stays on localhost.
+      ZBITCOIN_RPCAUTH: "${APP_ZBITCOIN_RPC_AUTH:-}"
+      ZBITCOIN_RPC_PORT: "${APP_ZBITCOIN_RPC_PORT:-8332}"
+      ZBITCOIN_RPC_ALLOW: "${NETWORK_IP:-10.21.0.0}/16"
+      ZBITCOIN_BUNDLE_SHA256_ARM64: "b031a45ca1842f90425e002c6b9a9a76eef162e2b4a434d003df4f9cec28dd5f"
+      ZBITCOIN_BUNDLE_SHA256_AMD64: "7b309025bc87c0a565456c4c37eee50630b65fe28b27e93525143baa2e2f25cc"
     entrypoint: ["/bin/sh", "-euc"]
     # Until the build is here, this serves a page of its own on the status page's port
     # with the download's log, so the app opens and says what it is waiting for. The
@@ -215,3 +221,7 @@ services:
     ports:
       # Electrum, plain TCP. 50001 and 50002 belong to Umbrel's Electrs and Fulcrum apps.
       - "50005:50001"
+    # The address other apps find the node's RPC and Electrum server at (exports.sh).
+    networks:
+      default:
+        ipv4_address: ${APP_ZBITCOIN_NODE_IP}

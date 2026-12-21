@@ -1,5 +1,10 @@
 manifestVersion: 1
 id: zbitcoin-node
+# Lists zbitcoin in the settings of every app that depends on the Bitcoin Node app or on
+# Electrs, as a choice for that connection. exports.sh supplies what such an app reads.
+implements:
+  - bitcoin
+  - electrs
 storage:
   dataRoot: data
 folderAccess:
@@ -49,7 +54,7 @@ environment:
       Further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
 category: bitcoin
 name: zbitcoin
-version: "0.0.0-20261221.e50641c"
+version: "0.0.0-20261221.343b21f"
 tagline: A Bitcoin node and Electrum server in one program
 description: >-
   zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
@@ -61,14 +66,9 @@ description: >-
 
 
   It runs beside Umbrel's Bitcoin Node, Electrs, and Fulcrum apps and shares nothing with them.
+  Other apps on this Umbrel, such as mempool, can use it as their Bitcoin node and Electrum server once it is synced: choose zbitcoin for both under Connections in that app's settings.
 releaseNotes: >-
-  - A download of the build that stalls now times out after half a minute, is continued by the next attempt, and logs its progress and any error.
-
-
-  - The app page opens during the download and shows that log, then becomes the status page by itself.
-
-
-  - Node: d851039, unchanged.
+  - Other apps on this Umbrel, such as mempool, can now use zbitcoin as their Bitcoin node and Electrum server. Wait until zbitcoin has finished syncing, then open that app's Settings, Connections, choose zbitcoin for both, and Apply and restart.
 
 
 developer: Will Cosgrove
