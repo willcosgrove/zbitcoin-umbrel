@@ -40,7 +40,7 @@ environment:
       Further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
 category: bitcoin
 name: zbitcoin
-version: "0.0.0-20261221.e361c1a"
+version: "0.0.0-20261221.f21180f"
 tagline: A Bitcoin node and Electrum server in one program
 description: >-
   zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
@@ -53,10 +53,13 @@ description: >-
 
   It runs beside Umbrel's Bitcoin Node, Electrs, and Fulcrum apps and shares nothing with them.
 releaseNotes: >-
-  - A stop during the sync no longer hangs.
+  - Answers the Bitcoin Core RPC calls that mempool.space makes, getblocktemplate, getdeploymentinfo, and the waitfor calls.
 
 
-  - The app downloads its build with curl. The first version failed to download when run for arm64 under emulation.
+  - A stop during the sync ends within a second; this was checked again on this build.
+
+
+  - Updates in place: the chain data of the previous version is kept and reused.
 
 
 developer: Will Cosgrove

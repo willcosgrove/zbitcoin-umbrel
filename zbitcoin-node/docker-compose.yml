@@ -15,9 +15,9 @@ services:
     environment:
       # The build this version of the app runs. umbrel/publish writes these three, here
       # and in `node`.
-      ZBITCOIN_BUNDLE_URL: "https://github.com/willcosgrove/zbitcoin-umbrel/releases/download/v0.0.0-20261221.e361c1a/zbitcoin-0.0.0-20261221.e361c1a-linux"
-      ZBITCOIN_BUNDLE_SHA256_ARM64: "f2fbf1ce8207945be8b84328eeeed006cfa07190e305993dcf555a0ef593abb3"
-      ZBITCOIN_BUNDLE_SHA256_AMD64: "5627234c40d547ee9b2ccb1de26b0a00bdd6740b2bd4bc77392e61c0a71a850b"
+      ZBITCOIN_BUNDLE_URL: "https://github.com/willcosgrove/zbitcoin-umbrel/releases/download/v0.0.0-20261221.f21180f/zbitcoin-0.0.0-20261221.f21180f-linux"
+      ZBITCOIN_BUNDLE_SHA256_ARM64: "4831846a94ff3135e96281d1204b7b2991ea7a1f16ce5b4abc0a1b2885a893c0"
+      ZBITCOIN_BUNDLE_SHA256_AMD64: "4c8ad26769c5db32366bd62b52540d2eac91aa36122fd11ecfc236aaf30b68c0"
     entrypoint: ["/bin/sh", "-euc"]
     # A doubled dollar sign is one dollar sign to the shell; Docker Compose reads a single one.
     command:
@@ -57,8 +57,8 @@ services:
       ZBITCOIN_EXTRA_ARGS: ""
       # The host port below, which the status page shows as the port for wallets.
       ZBITCOIN_ELECTRUM_PUBLIC_PORT: "50005"
-      ZBITCOIN_BUNDLE_SHA256_ARM64: "f2fbf1ce8207945be8b84328eeeed006cfa07190e305993dcf555a0ef593abb3"
-      ZBITCOIN_BUNDLE_SHA256_AMD64: "5627234c40d547ee9b2ccb1de26b0a00bdd6740b2bd4bc77392e61c0a71a850b"
+      ZBITCOIN_BUNDLE_SHA256_ARM64: "4831846a94ff3135e96281d1204b7b2991ea7a1f16ce5b4abc0a1b2885a893c0"
+      ZBITCOIN_BUNDLE_SHA256_AMD64: "4c8ad26769c5db32366bd62b52540d2eac91aa36122fd11ecfc236aaf30b68c0"
     entrypoint: ["/bin/sh", "-euc"]
     command:
       - |
