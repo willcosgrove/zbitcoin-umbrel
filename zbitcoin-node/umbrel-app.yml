@@ -49,7 +49,7 @@ environment:
       Further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
 category: bitcoin
 name: zbitcoin
-version: "0.0.0-20261221.8dbc537"
+version: "0.0.0-20261221.3eee865"
 tagline: A Bitcoin node and Electrum server in one program
 description: >-
   zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
