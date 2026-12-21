@@ -49,7 +49,7 @@ environment:
       Further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
 category: bitcoin
 name: zbitcoin
-version: "0.0.0-20261221.dccfd96"
+version: "0.0.0-20261221.e50641c"
 tagline: A Bitcoin node and Electrum server in one program
 description: >-
   zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
@@ -62,13 +62,13 @@ description: >-
 
   It runs beside Umbrel's Bitcoin Node, Electrs, and Fulcrum apps and shares nothing with them.
 releaseNotes: >-
-  - The app now starts on mainnet. With no Blocks folder it waits, unless this drive has 1.5 TB free: open the app settings, Storage, Access to your folders, and connect a new, empty folder as Blocks folder.
+  - A download of the build that stalls now times out after half a minute, is continued by the next attempt, and logs its progress and any error.
 
 
-  - Node fixes: a fatal error, and a stop that could not save its state, exit 1 as bitcoind does; a new data directory on a folder of old zbitcoin block files logs a warning.
+  - The app page opens during the download and shows that log, then becomes the status page by itself.
 
 
-  - Node: d851039.
+  - Node: d851039, unchanged.
 
 
 developer: Will Cosgrove

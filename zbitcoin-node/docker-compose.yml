@@ -8,34 +8,100 @@ services:
 
   # zbitcoin has no image of its own yet. This service downloads the build named below
   # once, checks it against its SHA-256, and keeps it in data/bundle; `node` runs it.
+  # It writes what it does to data/bundle/download.log as well as to its own log, and
+  # `node` shows that file on the app's page until the build is there.
   fetch:
     image: curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
     restart: on-failure
+    init: true
     user: "1000:1000"
     environment:
-      # The build this version of the app runs. umbrel/publish writes these three, here
-      # and in `node`.
-      ZBITCOIN_BUNDLE_URL: "https://github.com/willcosgrove/zbitcoin-umbrel/releases/download/v0.0.0-20261221.dccfd96/zbitcoin-0.0.0-20261221.dccfd96-linux"
-      ZBITCOIN_BUNDLE_SHA256_ARM64: "b2784ca495320a02dcb1980850422f42e4cba9bdde39afc767b149f72126eb46"
-      ZBITCOIN_BUNDLE_SHA256_AMD64: "764c32633d4c7056bc6778b441e86d819ebb0ef1e654956bcd5df1c68d0f508b"
+      # The build this version of the app runs. umbrel/publish writes these, here and
+      # in `node`.
+      ZBITCOIN_BUNDLE_URL: "https://github.com/willcosgrove/zbitcoin-umbrel/releases/download/v0.0.0-20261221.e50641c/zbitcoin-0.0.0-20261221.e50641c-linux"
+      ZBITCOIN_BUNDLE_SHA256_ARM64: "14b9cd61ce2774726aeeb1da00667a9dfba2e65b0475e1454341b7e478bd02ca"
+      ZBITCOIN_BUNDLE_SHA256_AMD64: "5bcd2a02be9a75f5a29e35b70177d7cfd2dc95e1d4eb69e8e6dd493568795e73"
+      ZBITCOIN_BUNDLE_BYTES_ARM64: "11392081"
+      ZBITCOIN_BUNDLE_BYTES_AMD64: "12145809"
     entrypoint: ["/bin/sh", "-euc"]
     # A doubled dollar sign is one dollar sign to the shell; Docker Compose reads a single one.
     command:
       - |
         case "$$(uname -m)" in
-          aarch64) arch=arm64 sha=$$ZBITCOIN_BUNDLE_SHA256_ARM64 ;;
-          x86_64) arch=amd64 sha=$$ZBITCOIN_BUNDLE_SHA256_AMD64 ;;
+          aarch64) arch=arm64 sha=$$ZBITCOIN_BUNDLE_SHA256_ARM64 bytes=$$ZBITCOIN_BUNDLE_BYTES_ARM64 ;;
+          x86_64) arch=amd64 sha=$$ZBITCOIN_BUNDLE_SHA256_AMD64 bytes=$$ZBITCOIN_BUNDLE_BYTES_AMD64 ;;
           *) echo "zbitcoin has no build for $$(uname -m)" >&2; exit 1 ;;
         esac
+        url=$$ZBITCOIN_BUNDLE_URL-$$arch.tar.gz
         file=/bundle/$$sha.tar.gz
-        matches() { [ "$$(sha256sum "$$file" 2>/dev/null | cut -d " " -f 1)" = "$$sha" ]; }
-        if matches; then echo "The build is already here"; exit 0; fi
-        echo "Downloading $$ZBITCOIN_BUNDLE_URL-$$arch.tar.gz"
-        rm -f /bundle/*.tar.gz /bundle/*.part
-        curl -fsSL --retry 5 --retry-delay 5 -o "$$file.part" "$$ZBITCOIN_BUNDLE_URL-$$arch.tar.gz"
-        mv "$$file.part" "$$file"
-        matches || { echo "The download does not match its SHA-256 $$sha" >&2; rm -f "$$file"; exit 1; }
-        echo "Downloaded and checked"
+        log=/bundle/download.log
+        say() {
+          line="$$(date -u '+%Y-%m-%d %H:%M:%S') UTC  $$*"
+          echo "$$line"
+          echo "$$line" >>"$$log"
+        }
+        matches() { [ "$$(sha256sum "$$1" 2>/dev/null | cut -d " " -f 1)" = "$$sha" ]; }
+        size() { stat -c %s "$$file.part" 2>/dev/null || echo 0; }
+        mb() { echo "$$(($$1 / 1048576)).$$(($$1 % 1048576 * 10 / 1048576)) MB"; }
+
+        : >"$$log"
+        if matches "$$file"; then say "The build is already here"; exit 0; fi
+        # The builds of other versions go; what is here of this one is continued.
+        for old in /bundle/*.tar.gz /bundle/*.part; do
+          [ "$$old" = "$$file.part" ] || rm -f "$$old"
+        done
+
+        # Until the build is here: an attempt ends when no connection is made in 20
+        # seconds or when less than 1 kB/s arrives for 30 seconds, and the next one
+        # continues where it stopped.
+        attempt=0
+        while :; do
+          attempt=$$((attempt + 1))
+          have=$$(size)
+          if [ "$$have" -gt 0 ]; then
+            say "Attempt $$attempt: continuing after $$(mb "$$have") of $$(mb "$$bytes") from $$url"
+          else
+            say "Attempt $$attempt: downloading $$(mb "$$bytes") from $$url"
+          fi
+          curl -fsSL -C - --connect-timeout 20 --speed-limit 1000 --speed-time 30 \
+            -o "$$file.part" "$$url" 2>/tmp/curl-error &
+          curl=$$!
+          seconds=0
+          while kill -0 "$$curl" 2>/dev/null; do
+            sleep 2
+            seconds=$$((seconds + 2))
+            if [ "$$((seconds % 10))" = 0 ] && kill -0 "$$curl" 2>/dev/null; then
+              now=$$(size)
+              if [ "$$now" = "$$have" ]; then
+                say "  $$seconds s: nothing more has arrived"
+              else
+                say "  $$seconds s: $$(mb "$$now") of $$(mb "$$bytes")"
+              fi
+              have=$$now
+            fi
+          done
+          code=0
+          wait "$$curl" || code=$$?
+
+          if matches "$$file.part"; then
+            mv "$$file.part" "$$file"
+            say "Downloaded and checked: $$(mb "$$bytes"), SHA-256 $$sha"
+            exit 0
+          fi
+          if [ "$$code" = 0 ] || [ "$$(size)" -ge "$$bytes" ]; then
+            say "What was downloaded does not match its SHA-256 $$sha. Starting over."
+            rm -f "$$file.part"
+          else
+            say "Attempt $$attempt failed after $$seconds s with $$(mb "$$(size)") here. $$(tr -d '\r' </tmp/curl-error | tail -n 1)"
+            # 33 and 36: the download cannot be continued, so the next attempt starts over.
+            if [ "$$code" = 33 ] || [ "$$code" = 36 ]; then rm -f "$$file.part"; fi
+          fi
+          delay=$$((attempt * 5))
+          [ "$$delay" -le 30 ] || delay=30
+          say "Trying again in $$delay seconds"
+          sleep "$$delay"
+          tail -n 200 "$$log" >"$$log.new" && mv "$$log.new" "$$log"
+        done
     volumes:
       - ${APP_DATA_DIR}/data/bundle:/bundle
 
@@ -57,9 +123,12 @@ services:
       ZBITCOIN_EXTRA_ARGS: ""
       # The host port below, which the status page shows as the port for wallets.
       ZBITCOIN_ELECTRUM_PUBLIC_PORT: "50005"
-      ZBITCOIN_BUNDLE_SHA256_ARM64: "b2784ca495320a02dcb1980850422f42e4cba9bdde39afc767b149f72126eb46"
-      ZBITCOIN_BUNDLE_SHA256_AMD64: "764c32633d4c7056bc6778b441e86d819ebb0ef1e654956bcd5df1c68d0f508b"
+      ZBITCOIN_BUNDLE_SHA256_ARM64: "14b9cd61ce2774726aeeb1da00667a9dfba2e65b0475e1454341b7e478bd02ca"
+      ZBITCOIN_BUNDLE_SHA256_AMD64: "5bcd2a02be9a75f5a29e35b70177d7cfd2dc95e1d4eb69e8e6dd493568795e73"
     entrypoint: ["/bin/sh", "-euc"]
+    # Until the build is here, this serves a page of its own on the status page's port
+    # with the download's log, so the app opens and says what it is waiting for. The
+    # page has no dollar sign: Docker Compose would read it.
     command:
       - |
         case "$$(uname -m)" in
@@ -67,10 +136,76 @@ services:
           *) sha=$$ZBITCOIN_BUNDLE_SHA256_AMD64 ;;
         esac
         file=/bundle/$$sha.tar.gz
-        until [ "$$(sha256sum "$$file" 2>/dev/null | cut -d " " -f 1)" = "$$sha" ]; do
-          echo "Waiting for the fetch service to download the build"
-          sleep 5
-        done
+        matches() { [ "$$(sha256sum "$$file" 2>/dev/null | cut -d " " -f 1)" = "$$sha" ]; }
+        if ! matches; then
+          mkdir -p /tmp/waiting
+          ln -sf /bundle/download.log /tmp/waiting/download.txt
+          cat >/tmp/waiting/index.html <<'HTML'
+        <!doctype html>
+        <html lang="en">
+        <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>zbitcoin</title>
+        <style>
+        :root { color-scheme: light dark; --bg: #f4f5f7; --card: #fff; --text: #16181d; --muted: #666d7a; --line: #e3e6eb; --warn: #c27c0e; }
+        @media (prefers-color-scheme: dark) { :root { --bg: #101216; --card: #191c22; --text: #e8eaee; --muted: #949ba8; --line: #2a2e37; } }
+        body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+        main { max-width: 1000px; margin: 0 auto; padding: 20px 16px 48px; }
+        header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-bottom: 16px; }
+        h1 { font-size: 22px; margin: 0; }
+        h2 { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+        .pill { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--warn); color: var(--warn); }
+        #updated { margin-left: auto; color: var(--muted); font-size: 12px; }
+        section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+        p { margin: 0; }
+        pre { margin: 0; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+        </style>
+        </head>
+        <body>
+        <main>
+        <header><h1>zbitcoin</h1><span class="pill">downloading</span><span id="updated"></span></header>
+        <section>
+        <h2>zbitcoin is downloading its build</h2>
+        <p>The app downloads the zbitcoin program from GitHub the first time it starts and after each update. This page becomes the node's status page by itself when the download is done. An attempt that stalls is given up after half a minute and continued by the next one.</p>
+        </section>
+        <section>
+        <h2>Download log</h2>
+        <pre id="log">Reading the log…</pre>
+        </section>
+        </main>
+        <script>
+        // download.txt exists only on this page. When it is gone and the status page's
+        // own data answers, the node's page has taken over this port.
+        async function refresh() {
+        	try {
+        		const response = await fetch('download.txt', { cache: 'no-store' })
+        		if (response.ok) {
+        			const log = await response.text()
+        			document.getElementById('log').textContent = log || 'Nothing is logged yet. The download starts within a few seconds.'
+        			document.getElementById('updated').textContent = 'updated ' + new Date().toLocaleTimeString()
+        		} else if ((await fetch('cgi-bin/status', { cache: 'no-store' })).ok) {
+        			location.reload()
+        			return
+        		}
+        	} catch (error) {
+        		// The page is between the two servers, or the app is restarting.
+        	}
+        	setTimeout(refresh, 3000)
+        }
+        refresh()
+        </script>
+        </body>
+        </html>
+        HTML
+          httpd -f -p 8080 -h /tmp/waiting &
+          page=$$!
+          echo "Waiting for the fetch service to download the build. Its log is on the app's page and in data/bundle/download.log."
+          until matches; do sleep 3; done
+          echo "The build is here"
+          kill "$$page"
+          wait "$$page" || true
+        fi
         mkdir -p /tmp/zbitcoin
         tar -xzf "$$file" -C /tmp/zbitcoin
         exec /tmp/zbitcoin/entrypoint.sh
