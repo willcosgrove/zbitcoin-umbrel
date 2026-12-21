@@ -1,0 +1,57 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: zbitcoin-node_node_1
+      APP_PORT: 8080
+
+  node:
+    # zbitcoin has no image of its own yet. This stock BusyBox downloads the build named
+    # below once, checks it against its SHA-256, keeps it in data/bundle, and runs it.
+    image: busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d
+    restart: on-failure
+    # The node writes its caches to disk when it stops; on a Pi that can take a while.
+    stop_grace_period: 5m
+    init: true
+    user: "1000:1000"
+    environment:
+      # These five are the app's settings (umbrel-app.yml lists them for umbrelOS).
+      ZBITCOIN_CHAIN: "signet"
+      ZBITCOIN_DBCACHE: "300"
+      ZBITCOIN_DBCACHEIBD: "600"
+      ZBITCOIN_MAXMEMPOOL: "100"
+      ZBITCOIN_EXTRA_ARGS: ""
+      # The host port below, which the status page shows as the port for wallets.
+      ZBITCOIN_ELECTRUM_PUBLIC_PORT: "50005"
+      # The build this version of the app runs. umbrel/publish writes these three.
+      ZBITCOIN_BUNDLE_URL: "https://github.com/willcosgrove/zbitcoin-umbrel/releases/download/v0.0.0-20261221.8f9882d/zbitcoin-0.0.0-20261221.8f9882d-linux"
+      ZBITCOIN_BUNDLE_SHA256_ARM64: "9c6e39e65c0b1ee1bdfeef2a2c3ffcef3c9ac7386257ab0f8da421c6242e13a2"
+      ZBITCOIN_BUNDLE_SHA256_AMD64: "3463fce1111b184ae8922b0b1189f74cd98c77b2552a3d2529f38650fe563e78"
+    entrypoint: ["/bin/sh", "-euc"]
+    # A doubled dollar sign is one dollar sign to the shell; Docker Compose reads a single one.
+    command:
+      - |
+        case "$$(uname -m)" in
+          aarch64) arch=arm64 sha=$$ZBITCOIN_BUNDLE_SHA256_ARM64 ;;
+          x86_64) arch=amd64 sha=$$ZBITCOIN_BUNDLE_SHA256_AMD64 ;;
+          *) echo "zbitcoin has no build for $$(uname -m)" >&2; exit 1 ;;
+        esac
+        file=/bundle/$$sha.tar.gz
+        matches() { [ "$$(sha256sum "$$file" 2>/dev/null | cut -d " " -f 1)" = "$$sha" ]; }
+        if ! matches; then
+          echo "Downloading $$ZBITCOIN_BUNDLE_URL-$$arch.tar.gz"
+          rm -f /bundle/*.tar.gz /bundle/*.part
+          wget -q -O "$$file.part" "$$ZBITCOIN_BUNDLE_URL-$$arch.tar.gz"
+          mv "$$file.part" "$$file"
+          matches || { echo "The download does not match its SHA-256 $$sha" >&2; exit 1; }
+        fi
+        mkdir -p /tmp/zbitcoin
+        tar -xzf "$$file" -C /tmp/zbitcoin
+        exec /tmp/zbitcoin/entrypoint.sh
+    volumes:
+      - ${APP_DATA_DIR}/data/zbitcoin:/data/zbitcoin
+      - ${APP_DATA_DIR}/data/bundle:/bundle
+    ports:
+      # Electrum, plain TCP. 50001 and 50002 belong to Umbrel's Electrs and Fulcrum apps.
+      - "50005:50001"

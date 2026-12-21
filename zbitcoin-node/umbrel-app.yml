@@ -1,0 +1,74 @@
+manifestVersion: 1
+id: zbitcoin-node
+storage:
+  dataRoot: data
+environment:
+  - name: ZBITCOIN_CHAIN
+    services:
+      - node
+    default: "signet"
+    options:
+      - "signet"
+      - "main"
+      - "testnet4"
+    note: >-
+      The chain to sync. signet is the trial: about 50 GB of disk and under an hour on a fast machine.
+      main is mainnet and needs about 1.5 TB free. Each chain keeps its own data, so switching back loses nothing.
+  - name: ZBITCOIN_DBCACHEIBD
+    services:
+      - node
+    default: "600"
+    note: >-
+      MiB of cache while the node is still syncing (-dbcacheibd). More makes the first sync faster.
+      The node drops to the setting below by itself when the sync ends.
+  - name: ZBITCOIN_DBCACHE
+    services:
+      - node
+    default: "300"
+    note: >-
+      MiB of cache once the node is synced (-dbcache). Lower gives memory back to other apps and makes Electrum answers slower.
+  - name: ZBITCOIN_MAXMEMPOOL
+    services:
+      - node
+    default: "100"
+    note: >-
+      MiB of memory for unconfirmed transactions (-maxmempool). It is used on top of the cache. Bitcoin Core's default is 300.
+  - name: ZBITCOIN_EXTRA_ARGS
+    services:
+      - node
+    note: >-
+      Further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
+category: bitcoin
+name: zbitcoin
+version: "0.0.0-20261221.8f9882d"
+tagline: A Bitcoin node and Electrum server in one program
+description: >-
+  zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
+  It is an early build for testing, not a replacement for your Bitcoin Node app yet.
+
+
+  It starts on signet, a test network, which needs about 50 GB of disk. Mainnet needs about 1.5 TB free and is a setting.
+  Opening the app shows the node's status: sync progress, peers, memory and disk in use, and how to connect Sparrow to its Electrum server on port 50005.
+
+
+  It runs beside Umbrel's Bitcoin Node, Electrs, and Fulcrum apps and shares nothing with them.
+releaseNotes: >-
+  - First build: a signet node with an Electrum server on port 50005 and a status page.
+
+
+developer: Will Cosgrove
+website: https://github.com/willcosgrove/zbitcoin-umbrel
+dependencies: []
+repo: https://github.com/willcosgrove/zbitcoin-umbrel
+support: https://github.com/willcosgrove/zbitcoin-umbrel/issues
+port: 2140
+gallery: []
+icon: https://raw.githubusercontent.com/willcosgrove/zbitcoin-umbrel/main/zbitcoin-node/icon.svg
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+backupIgnore:
+  - data/bundle/*
+  - data/zbitcoin/*
+submitter: Will Cosgrove
+submission: https://github.com/willcosgrove/zbitcoin-umbrel
