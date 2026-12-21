@@ -15,9 +15,9 @@ services:
     environment:
       # The build this version of the app runs. umbrel/publish writes these three, here
       # and in `node`.
-      ZBITCOIN_BUNDLE_URL: "https://github.com/willcosgrove/zbitcoin-umbrel/releases/download/v0.0.0-20261221.3eee865/zbitcoin-0.0.0-20261221.3eee865-linux"
-      ZBITCOIN_BUNDLE_SHA256_ARM64: "cb0bf144b0b6e567a4ba6b388aec6e8cfbf27520befa2cd8d0b7b6bd0f566d8d"
-      ZBITCOIN_BUNDLE_SHA256_AMD64: "c03510ddc44c432e75e2fd96c8339cfbf856ecaa67f413b60d2ebae30510538f"
+      ZBITCOIN_BUNDLE_URL: "https://github.com/willcosgrove/zbitcoin-umbrel/releases/download/v0.0.0-20261221.dccfd96/zbitcoin-0.0.0-20261221.dccfd96-linux"
+      ZBITCOIN_BUNDLE_SHA256_ARM64: "b2784ca495320a02dcb1980850422f42e4cba9bdde39afc767b149f72126eb46"
+      ZBITCOIN_BUNDLE_SHA256_AMD64: "764c32633d4c7056bc6778b441e86d819ebb0ef1e654956bcd5df1c68d0f508b"
     entrypoint: ["/bin/sh", "-euc"]
     # A doubled dollar sign is one dollar sign to the shell; Docker Compose reads a single one.
     command:
@@ -50,15 +50,15 @@ services:
     user: "1000:1000"
     environment:
       # These five are the app's settings (umbrel-app.yml lists them for umbrelOS).
-      ZBITCOIN_CHAIN: "signet"
+      ZBITCOIN_CHAIN: "main"
       ZBITCOIN_DBCACHE: "300"
       ZBITCOIN_DBCACHEIBD: "600"
       ZBITCOIN_MAXMEMPOOL: "100"
       ZBITCOIN_EXTRA_ARGS: ""
       # The host port below, which the status page shows as the port for wallets.
       ZBITCOIN_ELECTRUM_PUBLIC_PORT: "50005"
-      ZBITCOIN_BUNDLE_SHA256_ARM64: "cb0bf144b0b6e567a4ba6b388aec6e8cfbf27520befa2cd8d0b7b6bd0f566d8d"
-      ZBITCOIN_BUNDLE_SHA256_AMD64: "c03510ddc44c432e75e2fd96c8339cfbf856ecaa67f413b60d2ebae30510538f"
+      ZBITCOIN_BUNDLE_SHA256_ARM64: "b2784ca495320a02dcb1980850422f42e4cba9bdde39afc767b149f72126eb46"
+      ZBITCOIN_BUNDLE_SHA256_AMD64: "764c32633d4c7056bc6778b441e86d819ebb0ef1e654956bcd5df1c68d0f508b"
     entrypoint: ["/bin/sh", "-euc"]
     command:
       - |

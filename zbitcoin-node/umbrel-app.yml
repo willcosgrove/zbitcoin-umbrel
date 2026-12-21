@@ -6,8 +6,8 @@ folderAccess:
   - id: blocks
     name: Blocks folder
     note: >-
-      Optional. A folder on a NAS or external drive for the blocks, about 900 GB on mainnet.
-      Choose it before you switch a chain on: a chain started while a folder is chosen keeps its blocks there, in a subfolder named zbitcoin. The rest stays on this drive.
+      A new, empty folder on a NAS or external drive for the blocks, about 900 GB on mainnet. They go in a subfolder named zbitcoin; the rest stays on this drive.
+      Without a folder, mainnet starts only if this drive has 1.5 TB free.
     mounts:
       - service: node
         targetPath: /blocks
@@ -15,14 +15,14 @@ environment:
   - name: ZBITCOIN_CHAIN
     services:
       - node
-    default: "signet"
+    default: "main"
     options:
-      - "signet"
       - "main"
+      - "signet"
       - "testnet4"
     note: >-
-      The chain to sync. signet is the trial: about 50 GB of disk.
-      main is mainnet: about 900 GB of blocks, which can go in the Blocks folder, and about 600 GB on this drive. Each chain keeps its own data, so switching back loses nothing.
+      The chain to sync. main is mainnet: about 900 GB of blocks, which can go in the Blocks folder, and about 600 GB on this drive.
+      signet is a test network for a trial: about 50 GB. Each chain keeps its own data, so switching back loses nothing.
   - name: ZBITCOIN_DBCACHEIBD
     services:
       - node
@@ -49,26 +49,26 @@ environment:
       Further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
 category: bitcoin
 name: zbitcoin
-version: "0.0.0-20261221.3eee865"
+version: "0.0.0-20261221.dccfd96"
 tagline: A Bitcoin node and Electrum server in one program
 description: >-
   zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
   It is an early build for testing, not a replacement for your Bitcoin Node app yet.
 
 
-  It starts on signet, a test network, which needs about 50 GB of disk. Mainnet is a setting: it needs about 900 GB for the blocks, which can be kept on a NAS or external drive, and about 600 GB on this drive.
+  It syncs mainnet, which needs about 900 GB for the blocks and about 600 GB for the rest. Choose a Blocks folder on a NAS or external drive in the app's settings to keep the blocks there; without one, the node starts only if this drive has 1.5 TB free. Signet, a test network that needs about 50 GB, is a setting.
   Opening the app shows the node's status: sync progress, peers, memory and disk in use, and how to connect Sparrow to its Electrum server on port 50005.
 
 
   It runs beside Umbrel's Bitcoin Node, Electrs, and Fulcrum apps and shares nothing with them.
 releaseNotes: >-
-  - Mainnet with the blocks on a NAS or external drive: choose a Blocks folder in the app settings, then set ZBITCOIN_CHAIN to main. Mainnet does not start without a folder unless this drive has 1.5 TB free.
+  - The app now starts on mainnet. With no Blocks folder it waits, unless this drive has 1.5 TB free: open the app settings, Storage, Access to your folders, and connect a new, empty folder as Blocks folder.
 
 
-  - The status page says why when the node is not running, and the app waits for a folder that is away and starts the node again by itself.
+  - Node fixes: a fatal error, and a stop that could not save its state, exit 1 as bitcoind does; a new data directory on a folder of old zbitcoin block files logs a warning.
 
 
-  - Node: 47a1502, with -blocksdir.
+  - Node: d851039.
 
 
 developer: Will Cosgrove
