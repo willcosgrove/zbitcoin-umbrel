@@ -54,7 +54,7 @@ environment:
       Further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
 category: bitcoin
 name: zbitcoin
-version: "0.0.0-20261221.343b21f"
+version: "0.0.0-20261222.0a1426f"
 tagline: A Bitcoin node and Electrum server in one program
 description: >-
   zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
@@ -68,7 +68,10 @@ description: >-
   It runs beside Umbrel's Bitcoin Node, Electrs, and Fulcrum apps and shares nothing with them.
   Other apps on this Umbrel, such as mempool, can use it as their Bitcoin node and Electrum server once it is synced: choose zbitcoin for both under Connections in that app's settings.
 releaseNotes: >-
-  - Other apps on this Umbrel, such as mempool, can now use zbitcoin as their Bitcoin node and Electrum server. Wait until zbitcoin has finished syncing, then open that app's Settings, Connections, choose zbitcoin for both, and Apply and restart.
+  - The node keeps reporting its height while it is busy writing or merging during the sync, so the status page no longer goes blank.
+
+
+  - If the node does go quiet, the page says busy and shows the last height and when it was seen.
 
 
 developer: Will Cosgrove
