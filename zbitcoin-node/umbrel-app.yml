@@ -54,7 +54,7 @@ environment:
       Further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
 category: bitcoin
 name: zbitcoin
-version: "0.0.0-20261222.6a667bd"
+version: "0.0.0-20261224.58d5c5d"
 tagline: A Bitcoin node and Electrum server in one program
 description: >-
   zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
@@ -68,13 +68,16 @@ description: >-
   It runs beside Umbrel's Bitcoin Node, Electrs, and Fulcrum apps and shares nothing with them.
   Other apps on this Umbrel, such as mempool, can use it as their Bitcoin node and Electrum server once it is synced: choose zbitcoin for both under Connections in that app's settings.
 releaseNotes: >-
-  - The long pauses while the node saves the unspent coins list are gone from the sync: that work now runs beside it.
+  - The status page and mempool.space keep answering while the node writes to disk for a long time, and requests nobody waits for any more no longer block it.
 
 
-  - Blocks no longer wait for the address index to be written or merged.
+  - Wallets connect faster, and many connected wallets take far less memory.
 
 
-  - A block the NAS cannot read for another node costs that node its connection, and no longer stops yours.
+  - The start no longer stays at "starting" while the address index is merged, and a compaction that a restart interrupts starts again by itself.
+
+
+  - The page shows the memory figure Umbrel shows, with its parts, and the log opens at its newest line.
 
 
 developer: Will Cosgrove
