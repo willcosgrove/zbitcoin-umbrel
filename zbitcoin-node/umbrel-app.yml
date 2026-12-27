@@ -35,7 +35,7 @@ environment:
       Memory, mempool, and fee settings are on zbitcoin's own page, under Settings. This is for further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
 category: bitcoin
 name: zbitcoin
-version: "0.0.0-20261227.c8e6fbf"
+version: "0.0.0-20261227.7ed749b"
 tagline: A Bitcoin node and Electrum server in one program
 description: >-
   zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
@@ -49,10 +49,10 @@ description: >-
   It runs beside Umbrel's Bitcoin Node, Electrs, and Fulcrum apps and shares nothing with them.
   Other apps on this Umbrel, such as mempool, can use it as their Bitcoin node and Electrum server once it is synced: choose zbitcoin for both under Connections in that app's settings.
 releaseNotes: >-
-  - A command compares this node's coins with those of Umbrel's Bitcoin Core. It needs this version.
+  - Two widgets for the Umbrel home screen: node stats and sync progress.
 
 
-  - Counting all coins (gettxoutsetinfo) no longer holds up new blocks and wallets while it runs.
+  - A check of addresses against the Fulcrum app, started from the terminal: compare-with-fulcrum.
 
 
 developer: Will Cosgrove
@@ -66,6 +66,42 @@ icon: https://raw.githubusercontent.com/willcosgrove/zbitcoin-umbrel/main/zbitco
 path: ""
 defaultUsername: ""
 defaultPassword: ""
+# The widgets of Umbrel's Bitcoin Node app, answered by status/cgi-bin/widget. The example is
+# what umbrelOS shows in its list of widgets.
+widgets:
+  - id: "stats"
+    type: "four-stats"
+    refresh: "5s"
+    endpoint: "node:8080/cgi-bin/widget?stats"
+    link: ""
+    example:
+      type: "four-stats"
+      link: ""
+      items:
+        - title: "Connections"
+          text: "10"
+          subtext: "peers"
+        - title: "Mempool"
+          text: "257"
+          subtext: "MB"
+        - title: "Hashrate"
+          text: "1.08"
+          subtext: "ZH/s"
+        - title: "Blockchain size"
+          text: "900"
+          subtext: "GB"
+  - id: "sync"
+    type: "text-with-progress"
+    refresh: "5s"
+    endpoint: "node:8080/cgi-bin/widget?sync"
+    link: ""
+    example:
+      type: "text-with-progress"
+      link: ""
+      title: "Blockchain sync"
+      text: "83%"
+      progressLabel: "In progress"
+      progress: 0.83
 backupIgnore:
   - data/bundle/*
   - data/zbitcoin/*
