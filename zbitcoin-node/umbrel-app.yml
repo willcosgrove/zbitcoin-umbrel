@@ -28,33 +28,14 @@ environment:
     note: >-
       The chain to sync. main is mainnet: about 900 GB of blocks, which can go in the Blocks folder, and about 600 GB on this drive.
       signet is a test network for a trial: about 50 GB. Each chain keeps its own data, so switching back loses nothing.
-  - name: ZBITCOIN_DBCACHEIBD
-    services:
-      - node
-    default: "600"
-    note: >-
-      MiB of cache while the node is still syncing (-dbcacheibd). More makes the first sync faster.
-      The node drops to the setting below by itself when the sync ends.
-  - name: ZBITCOIN_DBCACHE
-    services:
-      - node
-    default: "300"
-    note: >-
-      MiB of cache once the node is synced (-dbcache). Lower gives memory back to other apps and makes Electrum answers slower.
-  - name: ZBITCOIN_MAXMEMPOOL
-    services:
-      - node
-    default: "100"
-    note: >-
-      MiB of memory for unconfirmed transactions (-maxmempool). It is used on top of the cache. Bitcoin Core's default is 300.
   - name: ZBITCOIN_EXTRA_ARGS
     services:
       - node
     note: >-
-      Further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
+      Memory, mempool, and fee settings are on zbitcoin's own page, under Settings. This is for further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
 category: bitcoin
 name: zbitcoin
-version: "0.0.0-20261224.58d5c5d"
+version: "0.0.0-20261227.b7cf4ca"
 tagline: A Bitcoin node and Electrum server in one program
 description: >-
   zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
@@ -68,16 +49,10 @@ description: >-
   It runs beside Umbrel's Bitcoin Node, Electrs, and Fulcrum apps and shares nothing with them.
   Other apps on this Umbrel, such as mempool, can use it as their Bitcoin node and Electrum server once it is synced: choose zbitcoin for both under Connections in that app's settings.
 releaseNotes: >-
-  - The status page and mempool.space keep answering while the node writes to disk for a long time, and requests nobody waits for any more no longer block it.
+  - The app's page has a Settings section: mempool size, cache sizes, how long unconfirmed transactions are kept, and the lowest fee accepted. Changes apply after a clean restart from the page, and updates keep them.
 
 
-  - Wallets connect faster, and many connected wallets take far less memory.
-
-
-  - The start no longer stays at "starting" while the address index is merged, and a compaction that a restart interrupts starts again by itself.
-
-
-  - The page shows the memory figure Umbrel shows, with its parts, and the log opens at its newest line.
+  - The cache and mempool settings are no longer in umbrelOS. If you changed them there, set them again on the page. The chain, the Blocks folder, and extra options stay in umbrelOS.
 
 
 developer: Will Cosgrove
