@@ -33,9 +33,23 @@ environment:
       - node
     note: >-
       Memory, mempool, and fee settings are on zbitcoin's own page, under Settings. This is for further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
+  - name: ZBITCOIN_LAN_RPC_PASSWORD
+    services:
+      - node
+    note: >-
+      Opens the node's RPC to computers on your home network, at port 8342 with user lan and this password. Choose at least 12 characters, not a password you use elsewhere: it is sent unencrypted. Empty turns it off. Never forward this port on your router. The zbitcoin page shows how to connect.
+  - name: ZBITCOIN_LAN_RPC_ACCESS
+    services:
+      - node
+    default: "read"
+    options:
+      - "read"
+      - "full"
+    note: >-
+      What the home network login may do. read: look things up and broadcast transactions. full: every call, including those that stop the node or change its chain.
 category: bitcoin
 name: zbitcoin
-version: "0.0.0-20261227.470ac1b"
+version: "0.0.0-20261227.586ed7b"
 tagline: A Bitcoin node and Electrum server in one program
 description: >-
   zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
@@ -49,10 +63,10 @@ description: >-
   It runs beside Umbrel's Bitcoin Node, Electrs, and Fulcrum apps and shares nothing with them.
   Other apps on this Umbrel, such as mempool, can use it as their Bitcoin node and Electrum server once it is synced: choose zbitcoin for both under Connections in that app's settings.
 releaseNotes: >-
-  - Umbrel's Lightning Node app can use zbitcoin: the node now has Bitcoin Core's ZMQ feeds, open to other apps on this Umbrel only.
+  - A script on your computer can now use the RPC. Off until you set a password: open zbitcoin and look for "RPC from your computer".
 
 
-  - gettxoutsetinfo hash_serialized_3 uses the drive instead of many gigabytes of memory.
+  - Port 8342, home network only, with a login of its own. The login other apps use does not change.
 
 
 developer: Will Cosgrove

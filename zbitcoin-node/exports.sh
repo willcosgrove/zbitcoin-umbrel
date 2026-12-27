@@ -12,7 +12,7 @@
 # app of getumbrel/umbrel-apps as of 2026-12-21.
 export APP_ZBITCOIN_NODE_IP="10.21.21.214"
 # The ports inside the container. The app runs the node with -rpcport=8332 on every
-# chain, as the Bitcoin Node app does; neither port is published on the machine itself.
+# chain, as the Bitcoin Node app does; this RPC port is not published on the machine itself.
 export APP_ZBITCOIN_RPC_PORT="8332"
 export APP_ZBITCOIN_ELECTRUM_PORT="50001"
 # The ZeroMQ ports, those of the Bitcoin Node app. entrypoint.sh in the bundle opens them.
@@ -57,6 +57,20 @@ if ! grep -q '^export APP_ZBITCOIN_RPC_AUTH=' "${ZBITCOIN_ENV_FILE}" 2>/dev/null
 	unset zbitcoin_rpc_pass zbitcoin_rpc_salt zbitcoin_rpc_hash
 fi
 . "${ZBITCOIN_ENV_FILE}"
+
+# The RPC login for the owner's computers, user "lan", from the password set in the app's
+# settings. It is apart from the login above, which stays as it is whether this one is on or
+# off. The salt is that login's: random, and the same at every start, so that the container
+# is not made anew for nothing. A password under 12 characters makes no login.
+export APP_ZBITCOIN_LAN_RPC_AUTH=""
+zbitcoin_lan_pass="$(yq e '.environment[] | select(.name == "ZBITCOIN_LAN_RPC_PASSWORD") | .value' "${EXPORTS_APP_DIR}/settings.yml" 2>/dev/null || true)"
+if [[ ${#zbitcoin_lan_pass} -ge 12 ]]; then
+	zbitcoin_lan_salt="${APP_ZBITCOIN_RPC_AUTH#*:}"
+	zbitcoin_lan_salt="${zbitcoin_lan_salt%%\$*}"
+	APP_ZBITCOIN_LAN_RPC_AUTH="lan:${zbitcoin_lan_salt}\$$(printf '%s' "${zbitcoin_lan_pass}" | openssl dgst -sha256 -hmac "${zbitcoin_lan_salt}" | sed 's/^.* //')"
+	unset zbitcoin_lan_salt
+fi
+unset zbitcoin_lan_pass
 
 # The standard names. Each is set only when nothing has set it yet, as the Bitcoin Knots
 # and Fulcrum apps do it: an app that selected zbitcoin for one of the two and another app
