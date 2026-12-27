@@ -15,6 +15,12 @@ export APP_ZBITCOIN_NODE_IP="10.21.21.214"
 # chain, as the Bitcoin Node app does; neither port is published on the machine itself.
 export APP_ZBITCOIN_RPC_PORT="8332"
 export APP_ZBITCOIN_ELECTRUM_PORT="50001"
+# The ZeroMQ ports, those of the Bitcoin Node app. entrypoint.sh in the bundle opens them.
+export APP_ZBITCOIN_ZMQ_RAWBLOCK_PORT="28332"
+export APP_ZBITCOIN_ZMQ_RAWTX_PORT="28333"
+export APP_ZBITCOIN_ZMQ_HASHBLOCK_PORT="28334"
+export APP_ZBITCOIN_ZMQ_SEQUENCE_PORT="28335"
+export APP_ZBITCOIN_ZMQ_HASHTX_PORT="28336"
 
 # The chain, in the Bitcoin Node app's words. ZBITCOIN_CHAIN is in settings.yml only once
 # the owner has changed it in the app's settings; the app's own default is mainnet.
@@ -56,14 +62,19 @@ fi
 # and Fulcrum apps do it: an app that selected zbitcoin for one of the two and another app
 # for the other keeps the other app's values for that one.
 #
-# Only what zbitcoin serves is here: its RPC and its Electrum server. It has no ZMQ, and
-# its data directory is not Bitcoin Core's, so APP_BITCOIN_ZMQ_*, APP_BITCOIN_DATA_DIR,
-# and the P2P and Tor names are left unset on purpose.
+# Only what zbitcoin serves is here: its RPC, its ZeroMQ ports, and its Electrum server.
+# Its data directory is not Bitcoin Core's, so APP_BITCOIN_DATA_DIR and the P2P and Tor
+# names are left unset on purpose.
 for zbitcoin_name in \
 	BITCOIN_NODE_IP:NODE_IP \
 	BITCOIN_RPC_PORT:RPC_PORT \
 	BITCOIN_RPC_USER:RPC_USER \
 	BITCOIN_RPC_PASS:RPC_PASS \
+	BITCOIN_ZMQ_RAWBLOCK_PORT:ZMQ_RAWBLOCK_PORT \
+	BITCOIN_ZMQ_RAWTX_PORT:ZMQ_RAWTX_PORT \
+	BITCOIN_ZMQ_HASHBLOCK_PORT:ZMQ_HASHBLOCK_PORT \
+	BITCOIN_ZMQ_SEQUENCE_PORT:ZMQ_SEQUENCE_PORT \
+	BITCOIN_ZMQ_HASHTX_PORT:ZMQ_HASHTX_PORT \
 	BITCOIN_NETWORK:NETWORK \
 	BITCOIN_NETWORK_ELECTRS:NETWORK_ELECTRS \
 	ELECTRS_NODE_IP:NODE_IP \

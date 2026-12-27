@@ -35,7 +35,7 @@ environment:
       Memory, mempool, and fee settings are on zbitcoin's own page, under Settings. This is for further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
 category: bitcoin
 name: zbitcoin
-version: "0.0.0-20261227.eefee6e"
+version: "0.0.0-20261227.470ac1b"
 tagline: A Bitcoin node and Electrum server in one program
 description: >-
   zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
@@ -49,10 +49,10 @@ description: >-
   It runs beside Umbrel's Bitcoin Node, Electrs, and Fulcrum apps and shares nothing with them.
   Other apps on this Umbrel, such as mempool, can use it as their Bitcoin node and Electrum server once it is synced: choose zbitcoin for both under Connections in that app's settings.
 releaseNotes: >-
-  - Lightning nodes: LND and Core Lightning can now use zbitcoin as their Bitcoin node. Umbrel's Lightning Node app cannot yet.
+  - Umbrel's Lightning Node app can use zbitcoin: the node now has Bitcoin Core's ZMQ feeds, open to other apps on this Umbrel only.
 
 
-  - zbitcoin now introduces itself to other nodes as /Satoshi:32.1.0/zbitcoin:0.1.0/, so that software made for Bitcoin Core recognizes it.
+  - gettxoutsetinfo hash_serialized_3 uses the drive instead of many gigabytes of memory.
 
 
 developer: Will Cosgrove

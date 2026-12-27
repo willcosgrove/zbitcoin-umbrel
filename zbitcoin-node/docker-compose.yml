@@ -18,11 +18,11 @@ services:
     environment:
       # The build this version of the app runs. umbrel/publish writes these, here and
       # in `node`.
-      ZBITCOIN_BUNDLE_URL: "https://github.com/willcosgrove/zbitcoin-umbrel/releases/download/v0.0.0-20261227.eefee6e/zbitcoin-0.0.0-20261227.eefee6e-linux"
-      ZBITCOIN_BUNDLE_SHA256_ARM64: "b43143488c273c4ac72dd8973bbaaaf636b303133d079e5defd24425a1db2a47"
-      ZBITCOIN_BUNDLE_SHA256_AMD64: "03f3907bc688b77993f49e1805d0afc38c7a4a43519a19e9eca3df411b8b72b2"
-      ZBITCOIN_BUNDLE_BYTES_ARM64: "12713119"
-      ZBITCOIN_BUNDLE_BYTES_AMD64: "13513533"
+      ZBITCOIN_BUNDLE_URL: "https://github.com/willcosgrove/zbitcoin-umbrel/releases/download/v0.0.0-20261227.470ac1b/zbitcoin-0.0.0-20261227.470ac1b-linux"
+      ZBITCOIN_BUNDLE_SHA256_ARM64: "16513f884fa3e5aa3a9a1637d1676fc58429b3ff4d1309720850de66370202e1"
+      ZBITCOIN_BUNDLE_SHA256_AMD64: "f30a288408d2d0cf537dc9ad318a3ff86ac6a9039730d7911b90e5a2476be344"
+      ZBITCOIN_BUNDLE_BYTES_ARM64: "12780340"
+      ZBITCOIN_BUNDLE_BYTES_AMD64: "13582740"
     entrypoint: ["/bin/sh", "-euc"]
     # A doubled dollar sign is one dollar sign to the shell; Docker Compose reads a single one.
     command:
@@ -127,8 +127,8 @@ services:
       ZBITCOIN_RPCAUTH: "${APP_ZBITCOIN_RPC_AUTH:-}"
       ZBITCOIN_RPC_PORT: "${APP_ZBITCOIN_RPC_PORT:-8332}"
       ZBITCOIN_RPC_ALLOW: "${NETWORK_IP:-10.21.0.0}/16"
-      ZBITCOIN_BUNDLE_SHA256_ARM64: "b43143488c273c4ac72dd8973bbaaaf636b303133d079e5defd24425a1db2a47"
-      ZBITCOIN_BUNDLE_SHA256_AMD64: "03f3907bc688b77993f49e1805d0afc38c7a4a43519a19e9eca3df411b8b72b2"
+      ZBITCOIN_BUNDLE_SHA256_ARM64: "16513f884fa3e5aa3a9a1637d1676fc58429b3ff4d1309720850de66370202e1"
+      ZBITCOIN_BUNDLE_SHA256_AMD64: "f30a288408d2d0cf537dc9ad318a3ff86ac6a9039730d7911b90e5a2476be344"
     entrypoint: ["/bin/sh", "-euc"]
     # Until the build is here, this serves a page of its own on the status page's port
     # with the download's log, so the app opens and says what it is waiting for. The
