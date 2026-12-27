@@ -35,7 +35,7 @@ environment:
       Memory, mempool, and fee settings are on zbitcoin's own page, under Settings. This is for further zbitcoind options, separated by spaces. For example -connect=10.21.21.8:8333 syncs mainnet from the Bitcoin Node app on this Umbrel only.
 category: bitcoin
 name: zbitcoin
-version: "0.0.0-20261227.b7cf4ca"
+version: "0.0.0-20261227.c8e6fbf"
 tagline: A Bitcoin node and Electrum server in one program
 description: >-
   zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
@@ -49,10 +49,10 @@ description: >-
   It runs beside Umbrel's Bitcoin Node, Electrs, and Fulcrum apps and shares nothing with them.
   Other apps on this Umbrel, such as mempool, can use it as their Bitcoin node and Electrum server once it is synced: choose zbitcoin for both under Connections in that app's settings.
 releaseNotes: >-
-  - The app's page has a Settings section: mempool size, cache sizes, how long unconfirmed transactions are kept, and the lowest fee accepted. Changes apply after a clean restart from the page, and updates keep them.
+  - A command compares this node's coins with those of Umbrel's Bitcoin Core. It needs this version.
 
 
-  - The cache and mempool settings are no longer in umbrelOS. If you changed them there, set them again on the page. The chain, the Blocks folder, and extra options stay in umbrelOS.
+  - Counting all coins (gettxoutsetinfo) no longer holds up new blocks and wallets while it runs.
 
 
 developer: Will Cosgrove
