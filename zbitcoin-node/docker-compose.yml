@@ -18,11 +18,11 @@ services:
     environment:
       # The build this version of the app runs. umbrel/publish writes these, here and
       # in `node`.
-      ZBITCOIN_BUNDLE_URL: "https://github.com/willcosgrove/zbitcoin-umbrel/releases/download/v0.0.0-20261227.586ed7b/zbitcoin-0.0.0-20261227.586ed7b-linux"
-      ZBITCOIN_BUNDLE_SHA256_ARM64: "25c681c3219c0ab34f6db2c93e6c3e0e39c9cec38142c57308d29b81281acba0"
-      ZBITCOIN_BUNDLE_SHA256_AMD64: "5cdc94c26568447d557e7cdb312338ada73faeaef039fedbc020b431e3c1e5e4"
-      ZBITCOIN_BUNDLE_BYTES_ARM64: "12784185"
-      ZBITCOIN_BUNDLE_BYTES_AMD64: "13584577"
+      ZBITCOIN_BUNDLE_URL: "https://github.com/willcosgrove/zbitcoin-umbrel/releases/download/v0.0.0-20261228.3526b94/zbitcoin-0.0.0-20261228.3526b94-linux"
+      ZBITCOIN_BUNDLE_SHA256_ARM64: "dfc52d7c0bfff18e1f10c91d2970399aa028ae18ebe539f684e1920501af1c22"
+      ZBITCOIN_BUNDLE_SHA256_AMD64: "41a8abc81db6fd3d0cf385ce5e13725d00a4bac28d713a5636d978eb2c4e8b2b"
+      ZBITCOIN_BUNDLE_BYTES_ARM64: "12976447"
+      ZBITCOIN_BUNDLE_BYTES_AMD64: "13796558"
     entrypoint: ["/bin/sh", "-euc"]
     # A doubled dollar sign is one dollar sign to the shell; Docker Compose reads a single one.
     command:
@@ -132,8 +132,8 @@ services:
       ZBITCOIN_LAN_RPC_PASSWORD: ""
       ZBITCOIN_LAN_RPC_ACCESS: "read"
       ZBITCOIN_LAN_RPCAUTH: "${APP_ZBITCOIN_LAN_RPC_AUTH:-}"
-      ZBITCOIN_BUNDLE_SHA256_ARM64: "25c681c3219c0ab34f6db2c93e6c3e0e39c9cec38142c57308d29b81281acba0"
-      ZBITCOIN_BUNDLE_SHA256_AMD64: "5cdc94c26568447d557e7cdb312338ada73faeaef039fedbc020b431e3c1e5e4"
+      ZBITCOIN_BUNDLE_SHA256_ARM64: "dfc52d7c0bfff18e1f10c91d2970399aa028ae18ebe539f684e1920501af1c22"
+      ZBITCOIN_BUNDLE_SHA256_AMD64: "41a8abc81db6fd3d0cf385ce5e13725d00a4bac28d713a5636d978eb2c4e8b2b"
     entrypoint: ["/bin/sh", "-euc"]
     # Until the build is here, this serves a page of its own on the status page's port
     # with the download's log, so the app opens and says what it is waiting for. The

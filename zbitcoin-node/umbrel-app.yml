@@ -49,7 +49,7 @@ environment:
       What the home network login may do. read: look things up and broadcast transactions. full: every call, including those that stop the node or change its chain.
 category: bitcoin
 name: zbitcoin
-version: "0.0.0-20261227.586ed7b"
+version: "0.0.0-20261228.3526b94"
 tagline: A Bitcoin node and Electrum server in one program
 description: >-
   zbitcoin is a full validating Bitcoin node and an Electrum server in a single program, written in Zig.
@@ -63,10 +63,10 @@ description: >-
   It runs beside Umbrel's Bitcoin Node, Electrs, and Fulcrum apps and shares nothing with them.
   Other apps on this Umbrel, such as mempool, can use it as their Bitcoin node and Electrum server once it is synced: choose zbitcoin for both under Connections in that app's settings.
 releaseNotes: >-
-  - A script on your computer can now use the RPC. Off until you set a password: open zbitcoin and look for "RPC from your computer".
+  - A damaged stored block is downloaded again and written back while the node runs, instead of stopping it. The zbitcoin page shows each repair and says when something waits for one.
 
 
-  - Port 8342, home network only, with a login of its own. The login other apps use does not change.
+  - Nothing to set. Your settings, logins, and synced chain stay as they are.
 
 
 developer: Will Cosgrove
